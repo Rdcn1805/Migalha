@@ -12,6 +12,12 @@ public class GameManager : MonoBehaviour
     [Header("Interface (UI)")]
     public TextMeshProUGUI textoQueijos;
 
+    // Avisa outros scripts (ex.: SaidaCano) quando o último queijo é apanhado
+    public event System.Action AoApanharTodos;
+
+    public bool TemTodosQueijos => queijosRecolhidos >= totalQueijos;
+    public int QueijosEmFalta => Mathf.Max(0, totalQueijos - queijosRecolhidos);
+
     void Awake()
     {
         instance = this;
@@ -26,6 +32,11 @@ public class GameManager : MonoBehaviour
     {
         queijosRecolhidos++;
         AtualizarUI();
+
+        if (queijosRecolhidos == totalQueijos)
+        {
+            AoApanharTodos?.Invoke();
+        }
     }
 
     void AtualizarUI()

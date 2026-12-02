@@ -22,6 +22,36 @@ public class TransicaoNivel : MonoBehaviour
         instancia.StartCoroutine(instancia.Transicao(nomeCena, titulo, duracaoFade));
     }
 
+    // Escurece o ecrã com uma mensagem, corre "aMeio" quando está tudo preto
+    // (ex.: mudar a Migalha de sítio) e volta a clarear.
+    public static void Ecra(string titulo, System.Action aMeio, float duracaoFade = 0.4f, float espera = 1.2f)
+    {
+        if (instancia == null) Criar();
+        if (instancia.aDecorrer)
+        {
+            // Já há outra transição a decorrer: faz só a ação
+            aMeio?.Invoke();
+            return;
+        }
+        instancia.StartCoroutine(instancia.EcraRotina(titulo, aMeio, duracaoFade, espera));
+    }
+
+    IEnumerator EcraRotina(string titulo, System.Action aMeio, float duracaoFade, float espera)
+    {
+        aDecorrer = true;
+        grupo.blocksRaycasts = true;
+        texto.text = titulo;
+
+        yield return Fade(0f, 1f, duracaoFade);
+        aMeio?.Invoke();
+        yield return new WaitForSecondsRealtime(espera);
+        yield return Fade(1f, 0f, duracaoFade);
+
+        texto.text = "";
+        grupo.blocksRaycasts = false;
+        aDecorrer = false;
+    }
+
     static void Criar()
     {
         GameObject go = new GameObject("TransicaoNivel");
